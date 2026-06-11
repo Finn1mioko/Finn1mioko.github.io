@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>finn@mioko :: terminal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            image-rendering: crisp-edges;
+            image-rendering: pixelated;
+        }
+
+        body {
+            background: #05070c;
+            background-image: repeating-linear-gradient(0deg, #0a1015 0px, #0a1015 1px, #03060a 1px, #03060a 3px);
+            font-family: 'Courier New', 'VT323', 'Fira Code', monospace;
+            color: #aaf0e0;
+            padding: 1.8rem 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .terminal {
+            max-width: 1120px;
+            width: 100%;
+            background: #0b0f14;
+            border: 2px solid #2bc0ad;
+            box-shadow: 5px 5px 0 #0e3a34;
+            padding: 1.5rem 1.8rem 2rem 1.8rem;
+            border-radius: 3px;
+        }
+
+        .nav-bar {
+            border-bottom: 2px solid #2bc0ad;
+            margin-bottom: 1.8rem;
+            padding-bottom: 0.6rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            color: #b5f5ea;
+            background: none;
+            border: none;
+            font-family: monospace;
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            padding: 0.2rem 0;
+            border-bottom: 2px solid transparent;
+            transition: none;
+        }
+
+        .nav-link:hover {
+            background: #1a5a5020;
+            color: #e2fff7;
+            border-bottom: 2px solid #5fe0d0;
+        }
+
+        .nav-link.active {
+            border-bottom: 3px solid #7df2e0;
+            color: #d2fff0;
+            background: #1b5b5020;
+        }
+
+        .page {
+            display: none;
+            min-height: 520px;
+            flex-direction: column;
+        }
+
+        .page.active-page {
+            display: flex;
+        }
+
+        .neofetch-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            align-items: flex-start;
+        }
+
+        .ascii-area {
+            flex-shrink: 0;
+            background: #05080c;
+            padding: 0.5rem;
+            border-left: 4px solid #30cfc0;
+        }
+
+        .ascii-art {
+            font-family: monospace;
+            font-size: 0.75rem;
+            line-height: 1.25;
+            white-space: pre;
+            color: #b0ffe8;
+        }
+
+        .info-area {
+            flex: 1;
+        }
+
+        .hostname {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #bbfff0;
+            border-left: 5px solid #5effe5;
+            padding-left: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .neofetch-table {
+            background: #06090e;
+            padding: 1rem;
+            border: 1px solid #2a9f91;
+        }
+
+        .detail-row {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: baseline;
+            margin-bottom: 0.6rem;
+            font-family: monospace;
+            white-space: nowrap;
+        }
+
+        .detail-key {
+            width: 105px;
+            font-weight: bold;
+            color: #c0fff0;
+            flex-shrink: 0;
+        }
+
+        .detail-value {
+            color: #d6fff5;
+            margin-left: 0.5rem;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 650px) {
+            .detail-row {
+                flex-wrap: wrap;
+                white-space: normal;
+            }
+            .detail-value {
+                white-space: normal;
+            }
+        }
+
+        .text-block {
+            margin-top: 1.8rem;
+            border-top: 2px dashed #2aa692;
+            padding-top: 1.3rem;
+        }
+        .user-text {
+            background: #0a1117;
+            padding: 1rem;
+            border: 1px solid #38b8a8;
+            font-family: monospace;
+            color: #c6fff2;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .socials-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2.5rem;
+            margin: 2rem 0;
+            flex: 1;
+            align-items: center;
+        }
+
+        .social-card {
+            background: #070c11;
+            border: 2px solid #37bfae;
+            padding: 1.3rem 1rem;
+            text-align: center;
+            width: 210px;
+            box-shadow: 3px 3px 0 #15554b;
+            border-radius: 2px;
+        }
+
+        .social-card svg {
+            width: 58px;
+            height: 58px;
+            display: block;
+            margin: 0 auto 0.7rem auto;
+            fill: #93f0e0;
+        }
+
+        .social-card a {
+            text-decoration: none;
+            color: #c1fff2;
+            font-size: 0.9rem;
+            font-weight: bold;
+            display: inline-block;
+            border-bottom: 1px solid #3dc2b0;
+            font-family: monospace;
+        }
+
+        .social-card a:hover {
+            background: #1f7264;
+            color: #ffffff;
+        }
+
+        .copyable-text {
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: #9ee6da;
+            cursor: pointer;
+            display: inline-block;
+            border-bottom: 1px dashed #3fbfae;
+            font-family: monospace;
+        }
+        .copyable-text:hover {
+            background-color: #165f54;
+            color: #ffffff;
+        }
+        .social-label {
+            font-size: 0.7rem;
+            color: #73cdbc;
+            margin-top: 6px;
+        }
+
+        .cmd-footer {
+            margin-top: 2rem;
+            padding-top: 0.7rem;
+            font-size: 0.7rem;
+            color: #5dbeae;
+            border-top: 1px solid #2a9f8f;
+            text-align: center;
+            font-family: monospace;
+        }
+
+        button, .social-card, .terminal, .user-text {
+            border-radius: 2px;
+        }
+        .copyable-text:active {
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+<div class="terminal">
+    <div class="nav-bar">
+        <button class="nav-link active" data-page="home">[~] finn@home</button>
+        <button class="nav-link" data-page="channels">[/channels]</button>
+        <button class="nav-link" data-page="socials">[/socials]</button>
+    </div>
+
+    <div id="home-page" class="page active-page">
+        <div class="neofetch-wrap">
+            <div class="ascii-area">
+                <div class="ascii-art">
+⣇⣿⠘⣿⣿⣿⡿⡿⣟⣟⢟⢟⢝⠵⡝⣿⡿⢂⣼⣿⣷⣌⠩⡫⡻⣝⠹⢿⣿⣷
+⡆⣿⣆⠱⣝⡵⣝⢅⠙⣿⢕⢕⢕⢕⢝⣥⢒⠅⣿⣿⣿⡿⣳⣌⠪⡪⣡⢑⢝⣇
+⡆⣿⣿⣦⠹⣳⣳⣕⢅⠈⢗⢕⢕⢕⢕⢕⢈⢆⠟⠋⠉⠁⠉⠉⠁⠈⠼⢐⢕⢽
+⡗⢰⣶⣶⣦⣝⢝⢕⢕⠅⡆⢕⢕⢕⢕⢕⣴⠏⣠⡶⠛⡉⡉⡛⢶⣦⡀⠐⣕⢕
+⡝⡄⢻⢟⣿⣿⣷⣕⣕⣅⣿⣔⣕⣵⣵⣿⣿⢠⣿⢠⣮⡈⣌⠨⠅⠹⣷⡀⢱⢕
+⡝⡵⠟⠈⢀⣀⣀⡀⠉⢿⣿⣿⣿⣿⣿⣿⣿⣼⣿⢈⡋⠴⢿⡟⣡⡇⣿⡇⡀⢕
+⡝⠁⣠⣾⠟⡉⡉⡉⠻⣦⣻⣿⣿⣿⣿⣿⣿⣿⣿⣧⠸⣿⣦⣥⣿⡇⡿⣰⢗⢄
+⠁⢰⣿⡏⣴⣌⠈⣌⠡⠈⢻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣬⣉⣉⣁⣄⢖⢕⢕⢕
+⡀⢻⣿⡇⢙⠁⠴⢿⡟⣡⡆⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣵⣵⣿
+⡻⣄⣻⣿⣌⠘⢿⣷⣥⣿⠇⣿⣿⣿⣿⣿⣿⠛⠻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣷⢄⠻⣿⣟⠿⠦⠍⠉⣡⣾⣿⣿⣿⣿⣿⣿⢸⣿⣦⠙⣿⣿⣿⣿⣿⣿⣿⣿⠟
+⡕⡑⣑⣈⣻⢗⢟⢞⢝⣻⣿⣿⣿⣿⣿⣿⣿⠸⣿⠿⠃⣿⣿⣿⣿⣿⣿⡿⠁⣠
+⡝⡵⡈⢟⢕⢕⢕⢕⣵⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣶⣿⣿⣿⣿⣿⠿⠋⣀⣈⠙
+⡝⡵⡕⡀⠑⠳⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠛⢉⡠⡲⡫⡪⡪⡣
+                </div>
+            </div>
+            <div class="info-area">
+                <div class="hostname">finn@mioko:~$</div>
+                <div class="neofetch-table">
+                    <div class="detail-row"><span class="detail-key">├─  nickname</span><span class="detail-value">finn</span></div>
+                    <div class="detail-row"><span class="detail-key">├─  real name</span><span class="detail-value">pavel</span></div>
+                    <div class="detail-row"><span class="detail-key">├─  age</span><span class="detail-value">15 years</span></div>
+                    <div class="detail-row"><span class="detail-key">├─  machine</span><span class="detail-value">ThinkPad T400</span></div>
+                    <div class="detail-row"><span class="detail-key">├─  shell</span><span class="detail-value">bash 5.2</span></div>
+                    <div class="detail-row"><span class="detail-key">└─  style</span><span class="detail-value">terminal/neofetch</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="text-block">
+            <div class="user-text" id="editableTextBlock">
+                ✦ 残酷な世界  ✦<br>
+                Я обожаю чипосики, смотреть анимешки, играть в игрульки, програмирование и просто общение!<br>
+				Готов зашарить за любой ваш фандом и очень хочу поиграть или посмотреть что либо с вами!!<br>
+				Начинающий линукс юзер что толерантен ко всем системам.<br>
+                &gt; Пожалуйста пишите мне почаще (///)<br>
+            </div>
+        </div>
+    </div>
+
+    <div id="channels-page" class="page">
+        <div style="margin: 0.4rem 0 0.8rem 0; border-left: 5px solid #2bc0ad; padding-left: 10px;">
+            <span style="color:#acf5ea;">&gt; channels :: telegram & youtube</span>
+        </div>
+        <div class="socials-grid">
+            <div class="social-card">
+                <svg viewBox="0 0 24 24" width="58" height="58" fill="#9ef2e4">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.66-.35-1.02.22-1.61.15-.15 2.71-2.48 2.76-2.69.01-.03.02-.14-.1-.2-.12-.06-.28-.04-.4-.02-.17.02-2.86 1.82-4.03 2.55-.38.26-.73.39-1.04.38-.34-.01-1-.19-1.49-.35-.6-.19-1.08-.29-1.04-.61.02-.17.25-.34.69-.52 2.61-1.14 5.58-2.23 7.49-2.94 1.77-.66 2.14-.77 2.38-.77.11 0 .35.02.51.16.13.12.17.28.16.44-.01.12-.02.27-.04.44z"/>
+                </svg>
+                <a href="https://t.me/+SnLRGjwHBlzY2Ri" target="_blank">Подвальчик</a>
+                <div class="social-label">telegram channel</div>
+            </div>
+            <div class="social-card">
+                <svg viewBox="0 0 24 24" width="58" height="58" fill="#9ef2e4">
+                    <path d="M21.58 7.19c-.23-.86-.91-1.54-1.77-1.77C18.25 5 12 5 12 5s-6.25 0-7.81.42c-.86.23-1.54.91-1.77 1.77C2 8.75 2 12 2 12s0 3.25.42 4.81c.23.86.91 1.54 1.77 1.77C5.75 19 12 19 12 19s6.25 0 7.81-.42c.86-.23 1.54-.91 1.77-1.77C22 15.25 22 12 22 12s0-3.25-.42-4.81zM10 15V9l5.2 3-5.2 3z"/>
+                </svg>
+                <a href="https://www.youtube.com/@Finn1mioko" target="_blank">Пре-подвальчик</a>
+                <div class="social-label">youtube channel</div>
+            </div>
+        </div>
+        <div class="cmd-footer">
+            ✦ ссылки на каналы ✦
+        </div>
+    </div>
+
+    <div id="socials-page" class="page">
+        <div style="margin: 0.4rem 0 0.8rem 0; border-left: 5px solid #2bc0ad; padding-left: 10px;">
+            <span style="color:#acf5ea;">&gt; socials :: telegram + discord</span>
+        </div>
+        <div class="socials-grid">
+            <div class="social-card">
+                <svg viewBox="0 0 24 24" width="58" height="58" fill="#9ef2e4">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.66-.35-1.02.22-1.61.15-.15 2.71-2.48 2.76-2.69.01-.03.02-.14-.1-.2-.12-.06-.28-.04-.4-.02-.17.02-2.86 1.82-4.03 2.55-.38.26-.73.39-1.04.38-.34-.01-1-.19-1.49-.35-.6-.19-1.08-.29-1.04-.61.02-.17.25-.34.69-.52 2.61-1.14 5.58-2.23 7.49-2.94 1.77-.66 2.14-.77 2.38-.77.11 0 .35.02.51.16.13.12.17.28.16.44-.01.12-.02.27-.04.44z"/>
+                </svg>
+                <a href="https://t.me/Change_your_meaning" target="_blank">telegram</a>
+                <div class="copyable-text" data-copy="@Change_your_meaning">@Change_your_meaning</div>
+                <div class="social-label">нажми, чтобы скопировать</div>
+            </div>
+            <div class="social-card">
+                <svg viewBox="0 0 24 24" width="58" height="58" fill="#9ef2e4">
+                    <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.128 12.86 12.86 0 0 1-1.873.892.077.077 0 0 0-.041.106c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.42 2.157-2.42 1.21 0 2.176 1.096 2.157 2.42 0 1.334-.956 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.42 2.157-2.42 1.21 0 2.176 1.096 2.157 2.42 0 1.334-.946 2.419-2.157 2.419z"/>
+                </svg>
+                <div style="cursor:pointer;" class="copyable-text" data-copy="finn1mioko1_">finn1mioko1_</div>
+                <div class="social-label">нажми, чтобы скопировать</div>
+            </div>
+        </div>
+        <div class="cmd-footer">
+            ✦ клик по нику копирует его в буфер обмена ✦
+        </div>
+    </div>
+
+    <div class="cmd-footer">
+        [ neofetch style ] > pixel perfect terminal | Finn Mioko
+    </div>
+</div>
+
+<script>
+    const pages = {
+        home: document.getElementById('home-page'),
+        channels: document.getElementById('channels-page'),
+        socials: document.getElementById('socials-page')
+    };
+    const navBtns = document.querySelectorAll('.nav-link');
+
+    function setActivePage(pageId) {
+        Object.values(pages).forEach(p => p && p.classList.remove('active-page'));
+        if (pages[pageId]) pages[pageId].classList.add('active-page');
+        navBtns.forEach(btn => {
+            const p = btn.getAttribute('data-page');
+            if (p === pageId) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+    }
+
+    navBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const page = btn.getAttribute('data-page');
+            if (page === 'home') setActivePage('home');
+            else if (page === 'channels') setActivePage('channels');
+            else if (page === 'socials') setActivePage('socials');
+        });
+    });
+
+    function setupCopy(elements) {
+        elements.forEach(el => {
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const textToCopy = el.getAttribute('data-copy');
+                if (textToCopy) {
+                    navigator.clipboard.writeText(textToCopy).catch(() => {
+                        const textarea = document.createElement('textarea');
+                        textarea.value = textToCopy;
+                        document.body.appendChild(textarea);
+                        textarea.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(textarea);
+                    });
+                }
+            });
+        });
+    }
+
+    const copyItems = document.querySelectorAll('.copyable-text');
+    setupCopy(copyItems);
+</script>
+</body>
+</html>
